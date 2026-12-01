@@ -7,6 +7,7 @@ const DEFAULTS = Object.freeze({
   mode: 'cumulative',
   showConversion: 'true',
   clickFilter: 'true',
+  ageRef: 'latest',
   decimals: '0'
 });
 const $ = id => document.getElementById(id);
@@ -16,6 +17,7 @@ function fill(values) {
   $('unit').value = values.unit;
   $('stageOrder').value = values.stageOrder;
   $('mode').value = values.mode === 'current' ? 'current' : 'cumulative';
+  $('ageRef').value = values.ageRef === 'today' ? 'today' : 'latest';
   $('decimals').value = values.decimals;
   $('showConversion').checked = String(values.showConversion) !== 'false';
   $('clickFilter').checked = String(values.clickFilter) !== 'false';
@@ -45,6 +47,7 @@ async function save() {
     s.set('unit', $('unit').value.trim() || DEFAULTS.unit);
     s.set('stageOrder', $('stageOrder').value.trim());
     s.set('mode', $('mode').value);
+    s.set('ageRef', $('ageRef').value);
     s.set('decimals', String(decimals));
     s.set('showConversion', String($('showConversion').checked));
     s.set('clickFilter', String($('clickFilter').checked));

@@ -35,6 +35,14 @@
     <small>One stage per line (or separated by ;), top to bottom, spelled as in the data. In cumulative mode stages not listed are ignored; in current mode they are placed at the end.</small>
   </div>
   <div class="field">
+    <label for="ageRef">Ageing reference</label>
+    <select id="ageRef">
+      <option value="latest">Latest order date in the data</option>
+      <option value="today">Today</option>
+    </select>
+    <small>Age of the oldest order in a stage is measured up to this date. Only used when an order date is on the Date tile.</small>
+  </div>
+  <div class="field">
     <label for="decimals">Decimals</label>
     <input type="number" id="decimals" min="0" max="3" step="1">
   </div>
