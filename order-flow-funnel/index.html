@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Flow Funnel</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="../tableau.extensions.1.latest.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <div id="loading" class="state">Loading order flow…</div>
+    <div id="error" class="state error" hidden></div>
+    <div id="empty" class="state" hidden></div>
+    <div id="content" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <div class="head">
+        <div>
+          <p class="eyebrow">Order flow</p>
+          <h1 id="title"></h1>
+        </div>
+        <div id="legend" class="legend"></div>
+      </div>
+      <div id="funnel"></div>
+      <div id="foot" class="foot"></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Flow Funnel settings</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="../tableau.extensions.1.latest.js"></script>
+  <script src="config.js" defer></script>
+</head>
+<body class="dialog">
+  <p class="eyebrow">Order Flow Funnel</p>
+  <h1>Settings</h1>
+
+  <div class="field">
+    <label for="title">Title</label>
+    <input type="text" id="title" maxlength="80">
+  </div>
+  <div class="field">
+    <label for="unit">Unit</label>
+    <input type="text" id="unit" maxlength="20">
+    <small>Shown in the bar tooltip, e.g. orders or lines.</small>
+  </div>
+  <div class="field">
+    <label for="stageOrder">Stage order</label>
+    <textarea id="stageOrder" placeholder="Hold&#10;Released&#10;Allocated&#10;Picked&#10;Packed&#10;Ready for shipment&#10;Shipped"></textarea>
+    <small>One stage per line or comma separated, top to bottom. Leave empty to follow the order of the data. Stages not listed are placed at the end.</small>
+  </div>
+  <div class="field">
+    <label for="decimals">Decimals</label>
+    <input type="number" id="decimals" min="0" max="3" step="1">
+  </div>
+  <div class="field check">
+    <input type="checkbox" id="showConversion">
+    <label for="showConversion">Show step conversion and drop-off</label>
+  </div>
+
+  <div id="msg" class="msg"></div>
+  <div class="buttons">
+    <button id="reset" type="button">Reset</button>
+    <button id="cancel" type="button">Cancel</button>
+    <button id="save" type="button" class="primary">Save</button>
+  </div>
+</body>
+</html>
