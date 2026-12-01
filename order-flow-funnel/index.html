@@ -10,19 +10,35 @@
 </head>
 <body>
   <div id="app">
-    <div id="loading" class="state">Loading order flow…</div>
-    <div id="error" class="state error" hidden></div>
-    <div id="empty" class="state" hidden></div>
-    <div id="content" hidden style="display:flex;flex-direction:column;flex:1;min-height:0;">
+    <div id="loading" class="state skeleton" aria-busy="true" aria-label="Loading order flow">
+      <div class="skel skel-title"></div>
+      <div class="skel-kpis"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+      <div class="skel skel-row" style="width:100%"></div>
+      <div class="skel skel-row" style="width:82%"></div>
+      <div class="skel skel-row" style="width:64%"></div>
+      <div class="skel skel-row" style="width:46%"></div>
+    </div>
+    <div id="error" class="state error" role="alert" hidden></div>
+    <div id="empty" class="state empty" hidden></div>
+    <div id="content" hidden>
       <div class="head">
         <div>
           <p class="eyebrow">Order flow</p>
           <h1 id="title"></h1>
         </div>
-        <div id="legend" class="legend"></div>
+        <div class="controls">
+          <div class="seg-ctl" id="modeCtl" role="group" aria-label="Counting mode">
+            <button type="button" data-mode="cumulative" title="Orders that reached the stage or a later one">Cumulative</button>
+            <button type="button" data-mode="current" title="Orders currently in the stage">Current</button>
+          </div>
+          <button type="button" id="reset" class="ghost" hidden>Clear selection</button>
+        </div>
       </div>
+      <div id="kpis" class="kpis"></div>
+      <div id="legend" class="legend" role="group" aria-label="Split filter"></div>
       <div id="funnel"></div>
       <div id="foot" class="foot"></div>
+      <div id="toast" class="toast" role="status" hidden></div>
     </div>
   </div>
 </body>

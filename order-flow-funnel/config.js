@@ -6,6 +6,7 @@ const DEFAULTS = Object.freeze({
   stageOrder: 'Hold + Released + Allocated\nPicked + Packed\nReady for shipment\nShipped',
   mode: 'cumulative',
   showConversion: 'true',
+  clickFilter: 'true',
   decimals: '0'
 });
 const $ = id => document.getElementById(id);
@@ -17,6 +18,7 @@ function fill(values) {
   $('mode').value = values.mode === 'current' ? 'current' : 'cumulative';
   $('decimals').value = values.decimals;
   $('showConversion').checked = String(values.showConversion) !== 'false';
+  $('clickFilter').checked = String(values.clickFilter) !== 'false';
 }
 
 async function initialize() {
@@ -45,6 +47,7 @@ async function save() {
     s.set('mode', $('mode').value);
     s.set('decimals', String(decimals));
     s.set('showConversion', String($('showConversion').checked));
+    s.set('clickFilter', String($('clickFilter').checked));
     await s.saveAsync();
     tableau.extensions.ui.closeDialog('saved');
   } catch (e) {
