@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BF Forecast vs Processed</title>
+  <script src="../tableau.extensions.1.latest.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <section id="loading" class="state" aria-busy="true">
+    <div class="skeleton sk-title"></div>
+    <div class="sk-row"><div class="skeleton sk-tile"></div><div class="skeleton sk-tile"></div><div class="skeleton sk-tile"></div><div class="skeleton sk-tile"></div></div>
+    <div class="skeleton sk-chart"></div>
+  </section>
+
+  <section id="error" class="state center" hidden role="alert">
+    <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="#d20c14" stroke-width="3"/><path d="M24 14v13M24 32v3" stroke="#d20c14" stroke-width="3" stroke-linecap="round"/></svg>
+    <h2>Something went wrong</h2>
+    <p id="error-msg"></p>
+  </section>
+
+  <section id="empty" class="state center" hidden>
+    <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="34" width="9" height="20" rx="2" fill="#a2b7d2"/><rect x="21" y="24" width="9" height="30" rx="2" fill="#577dae"/><rect x="34" y="28" width="9" height="26" rx="2" fill="#789070"/><path d="M8 20l14-6 14 4 20-10" fill="none" stroke="#545960" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/></svg>
+    <h2>Assign the fields</h2>
+    <p>Drop these onto the extension's Marks card:</p>
+    <ul>
+      <li><b>Date</b>: the display date (discrete)</li>
+      <li><b>Metric</b>: Measure Names</li>
+      <li><b>Value</b>: Measure Values</li>
+    </ul>
+  </section>
+
+  <main id="content" class="content" hidden>
+    <header class="head">
+      <div>
+        <div class="eyebrow">BF Performance</div>
+        <h1 id="title">Forecast vs Processed</h1>
+      </div>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="View mode">
+          <button type="button" id="mode-daily" data-mode="daily" aria-pressed="true">Daily</button>
+          <button type="button" id="mode-cum" data-mode="cumulative" aria-pressed="false">Cumulative</button>
+        </div>
+        <button type="button" id="reset" class="btn-ghost" hidden>Clear selection</button>
+      </div>
+    </header>
+    <div id="notice" class="notice" role="status" hidden></div>
+    <div id="kpis" class="kpis"></div>
+    <div id="legend" class="legend" role="group" aria-label="Series"></div>
+    <div id="chart" class="chart"></div>
+  </main>
+</body>
+</html>

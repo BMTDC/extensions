@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest manifest-version="0.1" xmlns="http://www.tableau.com/xml/extension_manifest">
+  <worksheet-extension id="com.thomasdc.bfforecastvsprocessed" extension-version="1.0.0">
+    <default-locale>en_US</default-locale>
+    <name resource-id="name"/>
+    <description>Daily forecast versus dropped, picked and shipped units with picked buffer, KPI tiles and click-to-filter.</description>
+    <author name="Thomas De Ceuster" email="thomas.deceuster@bleckmann.com" organization="Bleckmann" website="https://www.bleckmann.com"/>
+    <min-api-version>1.14</min-api-version>
+    <source-location><url>https://bmtdc.github.io/extensions/bf-forecast-vs-processed/</url></source-location>
+    <icon/>
+    <context-menu><configure-context-menu-item/></context-menu>
+    <encoding id="date">
+      <display-name resource-id="date-name"/>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="1"/>
+      <encoding-icon token="letter-d"/>
+      <tooltip resource-id="date-tooltip"/>
+    </encoding>
+    <encoding id="metric">
+      <display-name resource-id="metric-name"/>
+      <role-spec><role-type>discrete-dimension</role-type></role-spec>
+      <fields max-count="1"/>
+      <encoding-icon token="letter-m"/>
+      <tooltip resource-id="metric-tooltip"/>
+    </encoding>
+    <encoding id="value">
+      <display-name resource-id="value-name"/>
+      <data-spec><data-type>numeric</data-type></data-spec>
+      <role-spec><role-type>continuous-measure</role-type></role-spec>
+      <fields max-count="1"/>
+      <encoding-icon token="letter-v"/>
+      <tooltip resource-id="value-tooltip"/>
+    </encoding>
+  </worksheet-extension>
+  <resources>
+    <resource id="name"><text locale="en_US">BF Forecast vs Processed</text></resource>
+    <resource id="date-name"><text locale="en_US">Date</text></resource>
+    <resource id="date-tooltip"><text locale="en_US">The display date (discrete), as on the Columns shelf of the worksheet.</text></resource>
+    <resource id="metric-name"><text locale="en_US">Metric (Measure Names)</text></resource>
+    <resource id="metric-tooltip"><text locale="en_US">Measure Names: Forecast units, Units dropped, Units picked, Units shipped, Units picked buffer.</text></resource>
+    <resource id="value-name"><text locale="en_US">Value (Measure Values)</text></resource>
+    <resource id="value-tooltip"><text locale="en_US">Measure Values for the metrics above.</text></resource>
+  </resources>
+</manifest>
