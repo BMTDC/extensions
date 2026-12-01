@@ -1,63 +1,68 @@
 # Order Flow Funnel
 
-Version 1.0.0 · Viz extension (worksheet) · Bleckmann house style
+Version 1.1.0 · Viz extension (worksheet) · Bleckmann house style
 
-Shows how many orders sit in each warehouse stage (for example Hold, Released, Allocated, Picked, Packed, Ready for shipment, Shipped) as a funnel. Each step shows the conversion from the previous stage and the drop-off, and the largest drop-off is flagged in text.
+Shows how orders move through the warehouse stages of the BF Performance snapshots (Hold + Released + Allocated, Picked + Packed, Ready for shipment, Shipped) as a funnel. Each step shows how many orders progressed to the next stage and which step is the biggest bottleneck.
 
-- Live URL: https://bmtdc.github.io/extensions/order-flow-funnel/
+- Live URL (after you push the folder): https://bmtdc.github.io/extensions/order-flow-funnel/
 - Manifest to import: `OrderFlowFunnel.trex`
+- Built for the workbook **BF Performance all dates**, data source **WH - DWH - BEGRO - BF ORDER STATUS SNAPSHOTS**.
 
 ## Encodings (Marks card)
 
-| Id | Tile | Type | Required | What to drop there |
+| Id | Tile | Type | Required | Field in BF Performance |
 |---|---|---|---|---|
-| `stage` | Stage | Discrete dimension | Yes | The order status / process stage |
-| `orders` | Orders | Continuous measure (numeric) | Yes | The number of orders per stage |
-| `split` | Split (optional) | Discrete dimension | No | Optional split of each bar, e.g. Order Type (B2B / B2C) |
+| `stage` | Stage | Discrete dimension | Yes | `Status group` |
+| `orders` | Orders | Continuous measure (numeric) | Yes | `SUM(Order count)` (use `SUM(Order units)` for units) |
+| `split` | Split (optional) | Discrete dimension | No | `Order type` (or `Carrier ID`) |
 
-Keep the level of detail of the worksheet to Stage (and Split) only. Extra dimensions on the Marks card create extra rows per stage.
+## Counting mode
+
+A snapshot counts every order in exactly one status, so the four stage totals are not a shrinking funnel on their own.
+
+- **Cumulative (default):** each bar counts the orders that reached that stage or any later one. With the default stage order, the first bar is all orders, the last bar is shipped orders, and the step between two bars is the share that progressed. "Biggest bottleneck" marks the step with the largest share still in the previous stage.
+- **Current:** each bar is the number of orders currently in that stage. There is no conversion in this mode, only the share of all orders.
 
 ## Settings (right-click the extension, Configure)
 
 | Setting | Default | Description |
 |---|---|---|
-| Title | Orders per stage | Heading above the funnel |
+| Title | Order flow | Heading above the funnel |
 | Unit | orders | Used in the bar tooltip |
-| Stage order | empty | One stage per line or comma separated, top to bottom. Empty = order of the data. Unlisted stages go to the end |
+| Counting mode | Cumulative | See above |
+| Stage order | the four status groups, in process order | One stage per line (or separated by `;`), spelled as in the data. Cumulative mode ignores stages that are not listed |
 | Decimals | 0 | 0 to 3 |
-| Show step conversion | on | Conversion and drop-off between consecutive stages |
+| Show step conversion | on | Conversion between consecutive stages (cumulative mode) |
 
 ## How the numbers are calculated
 
-- Orders are **summed** per stage (and per split segment). If your measure is a distinct count, make sure the worksheet is at Stage (+ Split) level only, otherwise the sum can double count.
-- Bar width is the stage total relative to the largest stage.
-- "% of first stage" = stage total / total of the first stage in the chosen order.
-- Step conversion = stage total / previous stage total. Drop-off = 1 - conversion. The largest drop-off is labelled "Largest drop-off".
+- Orders are **summed** per stage (and per split segment). `Order count` in the snapshot table is a plain integer measure, so summing is correct as long as the worksheet shows one snapshot (see the filters below).
+- Cumulative: reached(stage k) = total(k) + total(k+1) + ... + total(last).
+- Step conversion = reached(k) / reached(k-1); the part that did not progress = 1 - conversion.
 - Rows with a blank stage or a non-numeric value are ignored; the footer shows how many.
 
 ## Tableau setup
 
-1. Add a worksheet with the stage dimension and the order measure. Remove other detail.
-2. Marks card: change the mark type to **Order Flow Funnel** (Add Extension, Access Local Extensions, select `OrderFlowFunnel.trex`).
-3. Drag the stage dimension to **Stage** and the order count to **Orders**. Optionally drag Order Type to **Split (optional)**.
-4. Right-click the extension, Configure, and enter the stage order if the data order is not the process order.
-5. Place the worksheet on the dashboard. Dashboard filters (client, order type, date range) are respected.
+1. In the workbook, duplicate the worksheet **Hold + Released + Allocated** and name the copy for example `Order flow funnel`.
+2. In the copy, remove `Carrier ID`, `Order date` and `Measure Names` from Rows and Columns, and remove the filter on `Status group`. **Keep** the other filters: `Selected Snapshot`, `Snapshot Order Date In Display Range` and `SelectedType`, otherwise several snapshots are added together.
+3. Marks card: change the mark type to **Order Flow Funnel** (Add Extension, Access Local Extensions, select `OrderFlowFunnel.trex`).
+4. Drag `Status group` to **Stage**, `SUM(Order count)` to **Orders**, and optionally `Order type` to **Split (optional)**.
+5. Place the worksheet on a dashboard that has the existing parameters (Display Start/End Date, Order Type, snapshot). Right-click the extension, Configure, and check the stage order.
 
 ## Deployment
 
-1. Copy the folder `order-flow-funnel/` into the `extensions/` repo (`bmtdc/extensions`), next to the other extension folders. The folder name must equal the last part of the URL in the `.trex`.
-2. Commit and push. GitHub Pages serves it at `https://bmtdc.github.io/extensions/order-flow-funnel/`.
-3. Re-import the `.trex` in Tableau after any manifest change.
-
-The page loads the shared `../tableau.extensions.1.latest.js` from the repo root.
+1. The folder `order-flow-funnel/` sits next to the other extension folders and loads the shared `../tableau.extensions.1.latest.js` from the `extensions` folder.
+2. Commit and push it yourself. The folder name must equal the last part of the URL in the `.trex`.
+3. Re-import the `.trex` in Tableau after any manifest change (this version changed the manifest).
 
 ## Troubleshooting
 
-- **Blank panel / 404**: check that the folder name is `order-flow-funnel` and that GitHub Pages has finished deploying.
+- **Blank panel / 404**: check the folder name `order-flow-funnel` and that GitHub Pages has finished deploying.
 - **"Assign your fields"**: Stage and Orders must both be on the Marks card.
-- **Wrong order of stages**: set Stage order in the configuration dialog.
-- **Numbers differ from the workbook**: see "How the numbers are calculated"; check the level of detail.
+- **"None of the stages match"**: the Stage order spelling must match the `Status group` values exactly (case does not matter).
+- **Numbers too high**: the worksheet is missing the `Selected Snapshot` filter, so several snapshots are added together.
 
 ## Changelog
 
+- 1.1.0: cumulative counting mode (default) with bottleneck flag, default stage order from the BF Performance status groups, stage order split on lines or `;` only (names may contain commas), field mapping and setup steps for BF Performance.
 - 1.0.0: first version.

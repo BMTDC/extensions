@@ -1,9 +1,10 @@
 'use strict';
 
 const DEFAULTS = Object.freeze({
-  title: 'Orders per stage',
+  title: 'Order flow',
   unit: 'orders',
-  stageOrder: '',
+  stageOrder: 'Hold + Released + Allocated\nPicked + Packed\nReady for shipment\nShipped',
+  mode: 'cumulative',
   showConversion: 'true',
   decimals: '0'
 });
@@ -13,6 +14,7 @@ function fill(values) {
   $('title').value = values.title;
   $('unit').value = values.unit;
   $('stageOrder').value = values.stageOrder;
+  $('mode').value = values.mode === 'current' ? 'current' : 'cumulative';
   $('decimals').value = values.decimals;
   $('showConversion').checked = String(values.showConversion) !== 'false';
 }
@@ -40,6 +42,7 @@ async function save() {
     s.set('title', $('title').value.trim() || DEFAULTS.title);
     s.set('unit', $('unit').value.trim() || DEFAULTS.unit);
     s.set('stageOrder', $('stageOrder').value.trim());
+    s.set('mode', $('mode').value);
     s.set('decimals', String(decimals));
     s.set('showConversion', String($('showConversion').checked));
     await s.saveAsync();

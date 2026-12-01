@@ -22,9 +22,17 @@
     <small>Shown in the bar tooltip, e.g. orders or lines.</small>
   </div>
   <div class="field">
+    <label for="mode">Counting mode</label>
+    <select id="mode">
+      <option value="cumulative">Cumulative: orders that reached the stage or later</option>
+      <option value="current">Current: orders currently in the stage</option>
+    </select>
+    <small>Snapshots count each order in one status only. Cumulative turns them into a real funnel with conversion between stages.</small>
+  </div>
+  <div class="field">
     <label for="stageOrder">Stage order</label>
-    <textarea id="stageOrder" placeholder="Hold&#10;Released&#10;Allocated&#10;Picked&#10;Packed&#10;Ready for shipment&#10;Shipped"></textarea>
-    <small>One stage per line or comma separated, top to bottom. Leave empty to follow the order of the data. Stages not listed are placed at the end.</small>
+    <textarea id="stageOrder" placeholder="Hold + Released + Allocated&#10;Picked + Packed&#10;Ready for shipment&#10;Shipped"></textarea>
+    <small>One stage per line (or separated by ;), top to bottom, spelled as in the data. In cumulative mode stages not listed are ignored; in current mode they are placed at the end.</small>
   </div>
   <div class="field">
     <label for="decimals">Decimals</label>

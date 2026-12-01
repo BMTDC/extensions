@@ -2,9 +2,10 @@
 
 const IDS = Object.freeze({ stage: 'stage', orders: 'orders', split: 'split' }); // = trex encoding ids
 const DEFAULTS = Object.freeze({
-  title: 'Orders per stage',
+  title: 'Order flow',
   unit: 'orders',
-  stageOrder: '',          // one stage per line or comma separated; empty = order of the data
+  stageOrder: 'Hold + Released + Allocated\nPicked + Packed\nReady for shipment\nShipped',  // one stage per line (or ;), top to bottom
+  mode: 'cumulative',      // cumulative = orders that reached the stage or later; current = orders currently in the stage
   showConversion: 'true',
   decimals: '0'
 });
@@ -42,7 +43,7 @@ function readSettings() {
 /* ---------- Pure logic (also used by the tests) ---------- */
 
 function parseStageOrder(text) {
-  return String(text || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+  return String(text || '').split(/[\n;]+/).map(s => s.trim()).filter(Boolean);  // commas are allowed inside a stage name
 }
 
 /**
@@ -50,7 +51,7 @@ function parseStageOrder(text) {
  * Values are summed per stage (and per split). Rows with a blank stage or a
  * non-numeric value are skipped and counted.
  */
-function buildModel(rows, stageOrderText) {
+function buildModel(rows, stageOrderText, mode) {
   const stages = new Map();
   const splits = [];
   let skipped = 0;
@@ -69,11 +70,29 @@ function buildModel(rows, stageOrderText) {
   }
   let list = [...stages.values()];
   const wanted = parseStageOrder(stageOrderText).map(s => s.toLowerCase());
+  let ignored = 0;
   if (wanted.length) {
-    const rank = s => { const i = wanted.indexOf(s.name.toLowerCase()); return i < 0 ? wanted.length : i; };
-    list = list.map((s, i) => ({ s, i })).sort((a, b) => rank(a.s) - rank(b.s) || a.i - b.i).map(x => x.s);
+    const rank = s => wanted.indexOf(s.name.toLowerCase());   // -1 when the stage is not listed
+    const listed = list.map((s, i) => ({ s, i })).filter(x => rank(x.s) >= 0)
+      .sort((a, b) => rank(a.s) - rank(b.s) || a.i - b.i).map(x => x.s);
+    const unlisted = list.filter(s => rank(s) < 0);
+    if (mode === 'cumulative') { ignored = unlisted.length; list = listed; }   // unknown stages would distort the running total
+    else list = listed.concat(unlisted);
   }
-  return { stages: list, splits, skipped };
+  if (mode === 'cumulative') {
+    // In a snapshot an order sits in exactly one status, so "reached stage k" = stage k plus every later stage.
+    let run = 0;
+    const runParts = new Map();
+    for (let i = list.length - 1; i >= 0; i--) {
+      const s = list[i];
+      run += s.total;
+      for (const [k, v] of s.parts) runParts.set(k, (runParts.get(k) || 0) + v);
+      list[i] = { name: s.name, own: s.total, total: run, parts: new Map(runParts) };
+    }
+  } else {
+    list = list.map(s => ({ ...s, own: s.total }));
+  }
+  return { stages: list, splits, skipped, ignored, mode };
 }
 
 function stepInfo(stages) {
@@ -102,7 +121,9 @@ function render(model) {
   const { fmt, pct } = makeFormatters();
   const { stages, splits } = model;
   const colour = Object.fromEntries(splits.map((s, i) => [s, SERIES[i % SERIES.length]]));
+  const cumulative = model.mode === 'cumulative';
   const first = stages[0].total;
+  const base = cumulative ? first : stages.reduce((a, s) => a + s.total, 0);
   const max = Math.max(...stages.map(s => s.total));
   const { steps, biggest } = stepInfo(stages);
   const showConv = String(state.settings.showConversion) !== 'false';
@@ -113,12 +134,12 @@ function render(model) {
 
   let html = '';
   stages.forEach((s, i) => {
-    if (i > 0 && showConv) {
+    if (i > 0 && showConv && cumulative) {
       const st = steps[i];
       if (st && st.ratio !== null) {
         const flag = i === biggest;
-        html += `<div class="step${flag ? ' biggest' : ''}">&#9660; ${pct(st.ratio)} continue &middot; ${pct(st.drop)} drop-off` +
-          (flag ? '<span class="tag">Largest drop-off</span>' : '') + '</div>';
+        html += `<div class="step${flag ? ' biggest' : ''}">&#9660; ${pct(st.ratio)} progressed &middot; ${pct(st.drop)} still in the previous stage` +
+          (flag ? '<span class="tag">Biggest bottleneck</span>' : '') + '</div>';
       } else {
         html += '<div class="step">&#9660; n/a (previous stage is 0)</div>';
       }
@@ -134,7 +155,7 @@ function render(model) {
     } else {
       inner = `<div class="seg" style="flex:1;background:${SINGLE_BAR}"></div>`;
     }
-    const share = first > 0 ? pct(s.total / first) + ' of ' + esc(stages[0].name) : '';
+    const share = base > 0 ? pct(s.total / base) + (cumulative ? ' of ' + esc(stages[0].name) : ' of all orders') : '';
     html += `<div class="row">
       <div class="label" title="${esc(s.name)}">${esc(s.name)}</div>
       <div class="track"><div class="bar" style="width:${width}%" title="${esc(s.name)}: ${esc(fmt(s.total))} ${unit}">${inner}</div></div>
@@ -145,7 +166,9 @@ function render(model) {
 
   const last = stages[stages.length - 1];
   const parts = [`${stages.length} stage${stages.length === 1 ? '' : 's'}`];
-  if (stages.length > 1 && first > 0) parts.push(`${esc(last.name)} is ${pct(last.total / first)} of ${esc(stages[0].name)}`);
+  parts.push(cumulative ? 'each bar counts orders that reached the stage or a later one' : 'each order is counted in its current stage only');
+  if (cumulative && stages.length > 1 && first > 0) parts.push(`${esc(last.name)} is ${pct(last.total / first)} of ${esc(stages[0].name)}`);
+  if (model.ignored) parts.push(`${model.ignored} stage${model.ignored === 1 ? '' : 's'} not in the stage order ignored`);
   if (model.skipped) parts.push(`${model.skipped} row${model.skipped === 1 ? '' : 's'} ignored (blank stage or non-numeric value)`);
   $('foot').innerHTML = parts.join(' &middot; ');
 }
@@ -177,9 +200,12 @@ async function refresh() {
     const val = (row, i) => i < 0 ? null : (row[i]?.nativeValue ?? row[i]?.value ?? null);
     const rows = data.data.map(r => ({ stage: lab(r, ix.stage), value: val(r, ix.orders), split: ix.split >= 0 ? lab(r, ix.split) : null }));
 
-    const model = buildModel(rows, state.settings.stageOrder);
+    const model = buildModel(rows, state.settings.stageOrder, state.settings.mode);
     if (!model.stages.length) {
-      return show('empty', '<strong>No data to show</strong><br>The worksheet returned no rows with a stage and a numeric order count. Check the filters.');
+      const hint = rows.length && model.mode === 'cumulative' && model.ignored
+        ? 'None of the stages in the data match the Stage order setting. Check the spelling in Configure.'
+        : 'The worksheet returned no rows with a stage and a numeric order count. Check the filters.';
+      return show('empty', '<strong>No data to show</strong><br>' + esc(hint));
     }
     render(model);
     show('content');

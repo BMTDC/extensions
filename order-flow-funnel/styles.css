@@ -103,7 +103,7 @@ h1 { margin: 0; font-size: 20px; color: var(--black); line-height: 1.2; }
 .field { margin-bottom: 12px; }
 .field label { display: block; font-weight: 700; color: var(--black); margin-bottom: 3px; }
 .field small { display: block; color: var(--grey); margin-top: 2px; }
-.field input[type=text], .field input[type=number], .field textarea {
+.field input[type=text], .field input[type=number], .field select, .field textarea {
   width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; color: var(--black);
 }
 .field textarea { min-height: 70px; resize: vertical; }
